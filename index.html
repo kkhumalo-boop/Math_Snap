@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="solar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MATHSNAP — Precision Mathematical Drafting &amp; Worksheet Studio</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            sans: ['Space Grotesk', '-apple-system', 'sans-serif'],
+            mono: ['Space Mono', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Syne, Space Grotesk, Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Modular Architectural Stylesheets -->
+  <link rel="stylesheet" href="./src/styles/tokens.css" />
+  <link rel="stylesheet" href="./src/styles/components.css" />
+
+  <!-- MathJax v3 for crisp SVG equation rendering -->
+  <script>
+    window.MathJax = {
+      loader: { load: ['[tex]/ams', '[tex]/boldsymbol', '[tex]/color', '[tex]/cancel', '[tex]/mathtools'] },
+      tex: {
+        packages: { '[+]': ['ams', 'boldsymbol', 'color', 'cancel', 'mathtools'] },
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'none' },
+      startup: { typeset: false }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <!-- MathLive WYSIWYG Equation Editor -->
+  <script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.0/dist/mathlive.min.js"></script>
+
+  <!-- PDF.js & jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="fileInput" accept=".pdf,image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,.json,.mathsnap.json" multiple class="hidden" />
+  <input type="file" id="appendInput" accept=".pdf,image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml,.json,.mathsnap.json" multiple class="hidden" />
+  <input type="file" id="insertImageInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/svg+xml" multiple class="hidden" />
+  <input type="file" id="projectInput" accept=".json,.mathsnap.json" class="hidden" />
+
+  <!-- Drag & Drop Overlay -->
+  <div id="dropOverlay" class="fixed inset-0 z-50 bg-[#0D100F]/70 backdrop-blur-sm hidden items-center justify-center pointer-events-none">
+    <div class="mech-panel px-10 py-8 text-center max-w-md border-[var(--gold)]">
+      <div class="w-12 h-12 mx-auto mb-3.5 rounded-full bg-[var(--gold-soft)] border border-[var(--gold)] flex items-center justify-center text-[var(--gold)]">
+        <i data-lucide="file-up" class="w-5 h-5"></i>
+      </div>
+      <p class="font-display font-bold text-lg tracking-wide">Release to Place on Drafting Desk</p>
+      <p class="font-mono text-[11px] mt-1.5 opacity-70">PDF · PNG · JPG · WEBP · SVG · .MATHSNAP.JSON</p>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-1.5 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- LOCKED 3-ROW ARCHITECTURAL SHELL (52px HEADER / 2.5px LINE / 1fr STAGE) -->
+  <!-- ======================================================================= -->
+  <div id="appShell">
+
+    <!-- ROW 1: 52px PRECISION OBSIDIAN COMMAND BAR -->
+    <header style="background-color: var(--header-bg); color: var(--header-fg);" class="h-[52px] px-3.5 flex items-center justify-between gap-2 z-40 select-none">
+
+      <!-- Left: Bauhaus Isihlangu-Compass Emblem + Wordmark + Structural Menus -->
+      <div class="flex items-center gap-1.5 min-w-0">
+        <div id="brandHomeTrigger" title="Go to Home Screen" class="flex items-center gap-2.5 pr-3.5 mr-1 border-r border-white/10 shrink-0 cursor-pointer">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MathSnap Emblem">
+            <rect x="1" y="1" width="30" height="30" fill="#181E1C" stroke="rgba(223,167,42,0.52)" stroke-width="1.2"/>
+            <polygon points="16,4.5 27.5,16 16,27.5 4.5,16" stroke="rgba(223,167,42,0.45)" stroke-width="1" fill="none"/>
+            <circle cx="13.5" cy="16" r="5" fill="#DFA72A"/>
+            <polygon points="18.5,9.5 24.5,16 18.5,22.5 12.5,16" fill="#AD342B" fill-opacity="0.92"/>
+            <line x1="16" y1="4.5" x2="16" y2="27.5" stroke="#F4F0E6" stroke-width="0.9" stroke-opacity="0.72"/>
+          </svg>
+          <div class="leading-none">
+            <span class="font-display font-extrabold tracking-[0.14em] text-[14px] text-[#F4F0E6] block">MATHSNAP</span>
+            <span class="font-mono text-[8.5px] tracking-[0.16em] text-[#DFA72A]/80 uppercase block mt-0.5">DRAFTING ATELIER</span>
+          </div>
+        </div>
+
+        <!-- HOME BUTTON (First Command Button) -->
+        <button id="btnHome" type="button" title="Home Screen" class="cmd-block px-2.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5">
+          <i data-lucide="home" class="w-3.5 h-3.5 text-[var(--gold)]"></i><span>Home</span>
+        </button>
+
+        <!-- FILE MENU -->
+        <div class="relative menu-root">
+          <button data-menu="menuDoc" class="menu-trigger cmd-block px-2.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <span>File</span><span class="text-[9px] opacity-60">▾</span>
+          </button>
+          <div id="menuDoc" class="menu-panel hidden absolute left-0 mt-2 w-64 p-1.5 z-50 text-xs">
+            <button id="mOpenFile" class="menu-item flex items-center justify-between font-semibold">
+              <span class="flex items-center gap-2"><i data-lucide="folder-open" class="w-3.5 h-3.5 text-[var(--gold)]"></i> Open PDF / Insert Picture…</span>
+              <span class="font-mono text-[10px] opacity-55">Ctrl+O</span>
+            </button>
+            <button id="mAppendFile" class="menu-item flex items-center gap-2 font-medium">
+              <i data-lucide="file-plus-2" class="w-3.5 h-3.5 opacity-70"></i> Add PDF / Image as New Sheet…
+            </button>
+            <div class="my-1.5 border-t border-[var(--border)]"></div>
+            <div class="px-3 py-1 font-mono text-[9.5px] font-bold uppercase tracking-widest opacity-50">New Drafting Sheet</div>
+            <button data-sheet="blank" class="menu-item font-medium">+ Blank Archival Sheet</button>
+            <button data-sheet="grid" class="menu-item font-medium">+ Coordinate Grid Sheet</button>
+            <button data-sheet="lined" class="menu-item font-medium">+ Lined Worksheet</button>
+            <div class="my-1.5 border-t border-[var(--border)]"></div>
+            <button id="mSaveProject" class="menu-item flex items-center justify-between font-medium">
+              <span class="flex items-center gap-2"><i data-lucide="save" class="w-3.5 h-3.5 opacity-70"></i> Save / Export As…</span>
+              <span class="font-mono text-[10px] opacity-55">Ctrl+S</span>
+            </button>
+            <button id="mLoadProject" class="menu-item flex items-center gap-2 font-medium">
+              <i data-lucide="upload" class="w-3.5 h-3.5 opacity-70"></i> Open Saved Project…
+            </button>
+          </div>
+        </div>
+
+        <!-- INSERT MENU -->
+        <div class="relative menu-root">
+          <button data-menu="menuInsert" class="menu-trigger cmd-block px-2.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <span>Insert</span><span class="text-[9px] opacity-60">▾</span>
+          </button>
+          <div id="menuInsert" class="menu-panel hidden absolute left-0 mt-2 w-60 p-1.5 z-50 text-xs">
+            <button id="mInsEq" class="menu-item flex items-center justify-between font-medium">
+              <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-[var(--gold)]"></span> Equation Block</span>
+              <span class="font-mono text-[10px] opacity-55">E</span>
+            </button>
+            <button id="mInsGraph2D" class="menu-item flex items-center justify-between font-medium">
+              <span class="flex items-center gap-2.5"><span class="w-2 h-2 rotate-45 bg-[var(--prussian)]"></span> 2D Coordinate Graph</span>
+              <span class="font-mono text-[10px] opacity-55">G</span>
+            </button>
+            <button id="mInsGraph3D" class="menu-item flex items-center justify-between font-medium">
+              <span class="flex items-center gap-2.5"><span class="w-2 h-2 rotate-45 bg-[var(--prussian)]"></span> 3D Space Graph (ℝ³)</span>
+              <span class="font-mono text-[10px] opacity-55">ℝ³</span>
+            </button>
+            <button id="mInsText" class="menu-item flex items-center justify-between font-medium">
+              <span class="flex items-center gap-2.5"><span class="w-2 h-2 bg-[var(--malachite)]"></span> Text &amp; Inline LaTeX Note</span>
+              <span class="font-mono text-[10px] opacity-55">T</span>
+            </button>
+            <button id="mInsImage" class="menu-item flex items-center justify-between font-medium">
+              <span class="flex items-center gap-2.5"><span class="w-2 h-2 bg-[var(--ochre)]"></span> Resizable Image Overlay…</span>
+              <span class="font-mono text-[10px] opacity-55">I</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VIEW MENU -->
+        <div class="relative menu-root">
+          <button data-menu="menuView" class="menu-trigger cmd-block px-2.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <span>View</span><span class="text-[9px] opacity-60">▾</span>
+          </button>
+          <div id="menuView" class="menu-panel hidden absolute left-0 mt-2 w-56 p-1.5 z-50 text-xs">
+            <button id="mToggleSheets" class="menu-item flex items-center justify-between font-medium">
+              <span>Sheet Navigator</span><span id="vSheetsCheck" class="font-mono font-bold text-[var(--gold)]"></span>
+            </button>
+            <button id="mToggleRulers" class="menu-item flex items-center justify-between font-medium">
+              <span>Precision Rulers</span><span id="vRulersCheck" class="font-mono font-bold text-[var(--gold)]">✓</span>
+            </button>
+            <div class="my-1.5 border-t border-[var(--border)]"></div>
+            <button id="mFitPage" class="menu-item font-medium">Fit Entire Sheet</button>
+            <button id="mResetZoom" class="menu-item font-medium">Reset Zoom (100%)</button>
+          </div>
+        </div>
+
+        <!-- QUICK INSERT PICTURE OVERLAY -->
+        <div class="relative ml-1">
+          <button id="btnTopInsertImage" type="button" title="Insert Resizable Picture Onto Active Document (I)" class="cmd-block px-2.5 py-1 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 border border-white/15">
+            <i data-lucide="image-plus" class="w-3.5 h-3.5 text-[var(--gold)]"></i><span class="hidden sm:inline">+ Picture</span>
+          </button>
+        </div>
+
+        <!-- SAVE / EXPORT ACTION (Opens User Format Chooser Modal) -->
+        <div class="relative ml-1">
+          <button id="btnExportMenu" type="button" title="Choose Output Format &amp; Save (Ctrl+S)" class="mech-btn mech-gold px-3 py-1 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5" disabled>
+            <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Save / Export</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: History + Theme Switch + Circular Field Guide + Pages Drawer Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-0.5 pr-2 border-r border-white/10">
+          <button id="btnUndo" title="Undo (Ctrl+Z)" class="cmd-block px-2 py-1.5 text-[11px] font-mono font-bold disabled:opacity-25 flex items-center gap-1" disabled>
+            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i><span class="hidden xl:inline">UNDO</span>
+          </button>
+          <button id="btnRedo" title="Redo (Ctrl+Y)" class="cmd-block px-2 py-1.5 text-[11px] font-mono font-bold disabled:opacity-25 flex items-center gap-1" disabled>
+            <i data-lucide="redo-2" class="w-3.5 h-3.5"></i><span class="hidden xl:inline">REDO</span>
+          </button>
+        </div>
+
+        <!-- Multi-Theme Bauhaus UI Color Selector -->
+        <div class="relative menu-root">
+          <button id="btnThemeMenu" data-menu="menuThemePalette" data-align="right" title="Choose UI Color Theme" class="menu-trigger theme-trigger-btn px-2.5 py-1.5 text-[10.5px] font-mono font-bold uppercase tracking-wider flex items-center gap-2">
+            <span id="activeThemeSwatch" class="w-3 h-3 rounded-full border border-white/40" style="background-color:#C9931E;"></span>
+            <span id="activeThemeLabel">SOLAR</span>
+            <span class="text-[9px] opacity-65">▾</span>
+          </button>
+          <div id="menuThemePalette" class="menu-panel hidden absolute right-0 mt-2 w-64 p-2.5 z-50 text-xs space-y-2">
+            <div class="studio-sec-head">
+              <span>◆ UI COLOR PALETTE</span>
+              <span class="opacity-60">9 THEMES</span>
+            </div>
+            <div class="space-y-1.5">
+              <button type="button" data-uitheme="solar" class="ui-theme-option">
+                <span class="flex items-center gap-2">
+                  <span class="ui-theme-swatch" style="background:linear-gradient(135deg,#E7E2D7 50%,#C9931E 50%);"></span>
+                  <span class="font-semibold">Solar Parchment</span>
+                </span>
+                <span class="font-mono text-[9.5px] font-bold flex items-center gap-1.5 opacity-75">
+                  <span>LIGHT</span><span class="theme-check-mark text-[var(--gold)]"></span>
+                </span>
+              </button>
+              <button type="button" data-uitheme="eclipse" class="ui-theme-option">
+                <span class="flex items-center gap-2">
+                  <span class="ui-theme-swatch" style="background:linear-gradient(135deg,#0D100F 50%,#DFA72A 50%);"></span>
+                  <span class="font-semibold">Eclipse Obsidian</span>
+                </span>
+                <span class="font-mono text-[9.5px] font-bold flex items-center gap-1.5 opacity-75">
+                  <span>DARK</span><span class="theme-check-mark text-[var(--gold)]"></span>
+                </span>
+              </button>
+              <button type="button" data-uitheme="bauhaus" class="ui-theme-option">
+                <span class="flex items-center gap-2">
+                  <span class="ui-theme-swatch" style="background:linear-gradient(135deg,#E5DEC9 50%,#B82E26 50%);"></span>
+                  <span class="font-semibold">Bauhaus Primary</span>
+                </span>
+                <span class="font-mono text-[9.5px] font-bold flex items-center gap-1.5 opacity-75">
+                  <span>LIGHT</span><span class="theme-check-mark text-[var(--gold)]"></span>
+                </span>
+              </button>
+              <button type="button" data-uitheme="blueprint" class="ui-theme-option">
+                <span class="flex items-center gap-2">
+                  <span class="ui-theme-swatch" style="background:linear-gradient(135deg,#D5E2EE 50%,#164C78 50%);"></span>
+                  <span class="font-semibold">Prussian Blueprint</span>
+                </span>
+                <span class="font-mono text-[9.5px] font-bold flex items-center gap-1.5 opacity-75">
+                  <span>LIGHT</span><span class="theme-check-mark text-[var(--gold)]"></span>
+                </span>
+              </button>
+              <button type="button" data-uitheme="terracotta" class="ui-theme-option">
+                <span class="flex items-center gap-2">
+                  <span class="ui-theme-swatch" style="background:linear-gradient(135deg,#E9DDD3 50%,#B5352A 50%);"></span>
+                  <span class="font-semibold">Terracotta Atelier</span>
+                </span>
+                <span class="font-mono text-[9.5px] font-bold flex items-center gap-1.5 opacity-75">
+                  <span>LIGHT</span><span class="theme-check-mark text-[var(--gold)]"></span>
+                </span>
+              </button>
+              <button type="button" data-uitheme="botanical" class="ui-theme-option">
+                <span class="flex items-center gap-2">
+                  <span class="ui-theme-swatch" style="background:linear-gradient(135deg,#DCE5DF 50%,#12705A 50%);"></span>
+                  <span class="font-semibold">Malachite Botanical</span>
+                </span>
+                <span class="font-mono text-[9.5px] font-bold flex items-center gap-1.5 opacity-75">
+                  <span>LIGHT</span><span class="theme-check-mark text-[var(--gold)]"></span>
+                </span>
+              </button>
+              <button type="button" data-uitheme="nordic" class="ui-theme-option">
+                <span class="flex items-center gap-2">
+                  <span class="ui-theme-swatch" style="background:linear-gradient(135deg,#DFE3E8 50%,#1C4E75 50%);"></span>
+                  <span class="font-semibold">Nordic Chalk</span>
+                </span>
+                <span class="font-mono text-[9.5px] font-bold flex items-center gap-1.5 opacity-75">
+                  <span>LIGHT</span><span class="theme-check-mark text-[var(--gold)]"></span>
+                </span>
+              </button>
+              <button type="button" data-uitheme="cobalt" class="ui-theme-option">
+                <span class="flex items-center gap-2">
+                  <span class="ui-theme-swatch" style="background:linear-gradient(135deg,#0D131F 50%,#347BB0 50%);"></span>
+                  <span class="font-semibold">Midnight Cobalt</span>
+                </span>
+                <span class="font-mono text-[9.5px] font-bold flex items-center gap-1.5 opacity-75">
+                  <span>DARK</span><span class="theme-check-mark text-[var(--gold)]"></span>
+                </span>
+              </button>
+              <button type="button" data-uitheme="bw1920s" class="ui-theme-option">
+                <span class="flex items-center gap-2">
+                  <span class="ui-theme-swatch" style="background:linear-gradient(135deg,#F2F2F2 50%,#111111 50%);"></span>
+                  <span class="font-semibold">1920s Silver Screen</span>
+                </span>
+                <span class="font-mono text-[9.5px] font-bold flex items-center gap-1.5 opacity-75">
+                  <span>B&amp;W</span><span class="theme-check-mark text-[var(--gold)]"></span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pure Bauhaus Circular Field Guide Button (?) -->
+        <div class="relative menu-root">
+          <button data-menu="menuGuide" data-align="right" title="Shortcuts &amp; Drafting Tips" class="menu-trigger cmd-circle font-mono text-xs font-bold">?</button>
+          <div id="menuGuide" class="menu-panel hidden absolute right-0 mt-2 w-72 p-3 z-50 text-xs space-y-2.5">
+            <div class="studio-sec-head">
+              <span>◆ FIELD GUIDE</span>
+              <span class="opacity-60">SHORTCUTS</span>
+            </div>
+            <div class="space-y-1.5 font-mono text-[10.5px]">
+              <div class="flex justify-between"><span class="opacity-75">Tools</span><span class="font-bold">V · E · G · T · P · X</span></div>
+              <div class="flex justify-between"><span class="opacity-75">Pan Canvas</span><span class="font-bold">Space + Drag</span></div>
+              <div class="flex justify-between"><span class="opacity-75">Zoom at Cursor</span><span class="font-bold">Ctrl + Scroll</span></div>
+              <div class="flex justify-between"><span class="opacity-75">Quick Equation</span><span class="font-bold">Double-Click Sheet</span></div>
+              <div class="flex justify-between"><span class="opacity-75">Duplicate / Delete</span><span class="font-bold">Ctrl+D · Del</span></div>
+              <div class="flex justify-between"><span class="opacity-75">Indefinite / Definite ∫</span><span class="font-bold">Type int / dint</span></div>
+              <div class="flex justify-between"><span class="opacity-75">Auto-Fit Text Box</span><span class="font-bold">Double-Click Edge</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active PAGES [1/N] Sheet Strip Toggle -->
+        <button id="btnTopSheets" class="cmd-pages-btn px-2.5 py-1 text-[11px] font-mono font-bold tabular-nums flex items-center gap-1.5">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span id="topPagesBadge">PAGES [0/0]</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ROW 2: 2.5px WOVEN LIHIYA ARCHITECTURAL SELVEDGE LINE -->
+    <div class="color-bar"></div>
+
+    <!-- ROW 3: MAIN WORKSPACE (60px INSTRUMENT RAIL + 168px SHEET STRIP + 1fr STAGE + 340px OBJECT STUDIO) -->
+    <div class="flex min-h-0 min-w-0 overflow-hidden relative">
+
+      <!-- Left 60px Precision Instrument Rail -->
+      <nav style="background-color: var(--panel-bg); border-right: 1px solid var(--border-strong);" class="w-[60px] py-3 flex flex-col items-center justify-between shrink-0 z-20 select-none">
+        <div class="flex flex-col items-center gap-1.5">
+          <!-- Select / Move (V) — Isihlangu Diamond Reticle -->
+          <button data-tool="select" title="Select &amp; Move (V)" class="totem-tile active">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 4l12.5 6.8-5.4 1.8-1.9 5.4L5 4z" fill="currentColor" fill-opacity="0.14"/>
+              <polygon points="18.5,15.5 21,18 18.5,20.5 16,18" stroke="currentColor" stroke-width="1.4" fill="none"/>
+            </svg>
+            <span class="totem-kbd">V</span>
+          </button>
+
+          <!-- Equation (E) — Precision Sigma & Sun Circle -->
+          <button data-tool="math" title="Equation Block (E)" class="totem-tile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" stroke-opacity="0.32"/>
+              <path d="M16 7.5H8.5l4.5 4.5-4.5 4.5H16"/>
+            </svg>
+            <span class="totem-kbd">E</span>
+          </button>
+
+          <!-- Graph 2D/3D (G) — Coordinate Axis & Harmonic Curve -->
+          <button data-tool="graph" title="2D / 3D Graph Frame (G)" class="totem-tile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5h16M4.5 20V4" stroke-opacity="0.5"/>
+              <path d="M6.5 16.5c2.2-7.5 4.6-7.5 6.5-1.5s4.2 2.5 6-8.5"/>
+              <circle cx="19" cy="6.5" r="1.5" fill="currentColor"/>
+            </svg>
+            <span class="totem-kbd">G</span>
+          </button>
+
+          <!-- Text Note (T) — Editorial Serif Rule -->
+          <button data-tool="text" title="Text &amp; Inline LaTeX Note (T)" class="totem-tile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5.5 6.5h13M12 6.5v11.5M9 18h6"/>
+              <path d="M5.5 6.5v2M18.5 6.5v2" stroke-opacity="0.55"/>
+            </svg>
+            <span class="totem-kbd">T</span>
+          </button>
+
+          <!-- Resizable Image Overlay (I) -->
+          <button id="btnRailInsertImage" type="button" title="Insert Resizable Image Overlay (I)" class="totem-tile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.5" y="4.5" width="17" height="15"/>
+              <circle cx="9" cy="9.5" r="1.4" fill="currentColor"/>
+              <path d="M4.5 17l5-5 3.5 3.5 2.5-2.5 4 4"/>
+            </svg>
+            <span class="totem-kbd">I</span>
+          </button>
+
+          <div class="w-6 my-1 border-t border-[var(--border)]"></div>
+
+          <!-- Pen (P) — Calibrated Drafting Nib -->
+          <button data-tool="pen" title="Freehand Ink Pen (P)" class="totem-tile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16.5 3.5l4 4L9 19l-5 1 1-5L16.5 3.5z" fill="currentColor" fill-opacity="0.1"/>
+              <path d="M13.5 6.5l4 4"/>
+            </svg>
+            <span class="totem-kbd">P</span>
+          </button>
+
+          <!-- Eraser (X) — Bevel Block -->
+          <button data-tool="eraser" title="Eraser (X)" class="totem-tile">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 19H9.5l-5-5a2 2 0 0 1 0-2.8l7.3-7.3a2 2 0 0 1 2.8 0l5.5 5.5a2 2 0 0 1 0 2.8L13.5 19"/>
+              <path d="M9.5 7.5l6.5 6.5" stroke-opacity="0.55"/>
+            </svg>
+            <span class="totem-kbd">X</span>
+          </button>
+        </div>
+
+        <!-- Bottom of Rail: Active Pen Telemetry & Clear Page -->
+        <div class="flex flex-col items-center gap-2">
+          <div id="totemPenBadge" class="hidden flex-col items-center gap-1 px-1.5 py-1.5 border border-[var(--border-strong)] bg-[var(--card-bg)]">
+            <span id="totemPenSwatch" class="w-3.5 h-3.5 rounded-full border border-black/30 bg-[#0F4C81]"></span>
+            <span id="totemPenWidth" class="font-mono text-[8.5px] font-bold">3px</span>
+          </div>
+          <button id="btnClearPage" title="Clear All Annotations on Current Sheet" class="totem-tile text-[var(--vermilion)] opacity-80 hover:opacity-100">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Collapsible 168px Sheet Navigator -->
+      <aside id="sheetStrip" style="background-color: var(--panel-bg); border-right: 1px solid var(--border-strong);" class="hidden w-[168px] flex flex-col shrink-0 z-20 select-none">
+        <div style="border-bottom: 1px solid var(--border);" class="px-3 py-2.5 flex items-center justify-between">
+          <span class="font-mono font-bold text-[10px] uppercase tracking-[0.12em] opacity-75">◆ SHEETS</span>
+          <button id="btnCloseSheets" title="Hide Sheet Strip" class="bauhaus-circle-btn w-[22px] h-[22px] hover:bg-[var(--card-bg)] hover:text-[var(--vermilion)]"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+        <div id="sheetThumbList" class="flex-1 overflow-y-auto p-2.5 space-y-2.5"></div>
+        <div style="border-top: 1px solid var(--border);" class="p-2.5 flex flex-col gap-1.5">
+          <button id="btnAddCombineFiles" type="button" class="mech-btn mech-prussian py-1.5 text-[10px] font-mono font-bold uppercase">+ PDF / IMG</button>
+          <button data-sheet="blank" class="mech-btn py-1.5 text-[10px] font-mono font-bold uppercase">+ Blank</button>
+          <button data-sheet="grid" class="mech-btn py-1.5 text-[10px] font-mono font-bold uppercase">+ Grid</button>
+          <button data-sheet="lined" class="mech-btn py-1.5 text-[10px] font-mono font-bold uppercase">+ Lined</button>
+        </div>
+      </aside>
+
+      <!-- Center Drafting Stage (1fr, Unobstructed) -->
+      <main id="stageWrap" class="flex-1 min-w-0 min-h-0 relative overflow-hidden flex flex-col select-none">
+
+        <!-- Top Precision Ruler (22px) -->
+        <div id="rulerTopBar" style="background-color: var(--ruler-bg); border-bottom: 1px solid var(--border);" class="h-[22px] flex shrink-0 z-20">
+          <div style="border-right: 1px solid var(--border);" class="w-[22px] h-[22px] shrink-0 flex items-center justify-center font-mono text-[8.5px] font-bold opacity-55">px</div>
+          <canvas id="rulerTopCanvas" class="flex-1 h-[22px] block"></canvas>
+        </div>
+
+        <div class="flex-1 min-h-0 flex relative overflow-hidden">
+          <!-- Left Precision Ruler (22px) -->
+          <div id="rulerLeftBar" style="background-color: var(--ruler-bg); border-right: 1px solid var(--border);" class="w-[22px] shrink-0 z-20">
+            <canvas id="rulerLeftCanvas" class="w-[22px] h-full block"></canvas>
+          </div>
+
+          <!-- Interactive Drafting Mat Viewport -->
+          <div id="viewport" class="flex-1 min-w-0 min-h-0 drafting-mat relative overflow-hidden">
+
+            <!-- Architectural Atelier Empty State / Home Screen (Harsh-Edged Bauhaus Plates) -->
+            <div id="emptyState" class="absolute inset-0 flex items-start justify-center px-6 md:px-10 pt-5 md:pt-8 pb-10 z-10 overflow-y-auto">
+              <div class="max-w-3xl w-full space-y-5">
+
+                <!-- Active Session Return Strip (shown when returning Home with open sheets) -->
+                <div id="homeResumeBar" class="hidden mech-panel px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border-[var(--gold)]">
+                  <div class="flex items-center gap-2.5 font-mono text-[10.5px] font-bold">
+                    <span class="w-2 h-2 rounded-full bg-[var(--gold)]"></span>
+                    <span id="homeResumeLabel">ACTIVE WORKSPACE OPEN</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button id="btnHomeClearWorkspace" type="button" class="mech-btn px-2.5 py-1 text-[10px] font-mono font-bold uppercase text-[var(--vermilion)]">Close Workspace</button>
+                    <button id="btnHomeResume" type="button" class="mech-btn mech-gold px-3 py-1 text-[10.5px] font-mono font-bold uppercase">Return to Document →</button>
+                  </div>
+                </div>
+
+                <!-- Editorial Masthead -->
+                <div class="flex items-end justify-between gap-4 border-b border-[var(--border-strong)] pb-3.5">
+                  <div>
+                    <div class="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--gold)] flex items-center gap-2">
+                      <span>◆</span>
+                      <span>MATHEMATICAL DRAFTING ATELIER</span>
+                    </div>
+                    <h1 class="font-display font-extrabold text-2xl md:text-3xl tracking-tight mt-1">
+                      Equations, 2D/3D Geometry &amp; Proofs on Any Sheet.
+                    </h1>
+                  </div>
+                  <div class="hidden sm:block text-right font-mono text-[10px] opacity-60 leading-relaxed shrink-0">
+                    <div>LATEX · ℝ² / ℝ³ · VECTOR INK</div>
+                    <div>PRESS <span class="font-bold text-[var(--ink)]">CTRL+V</span> TO PASTE IMAGE</div>
+                  </div>
+                </div>
+
+                <!-- Balanced Asymmetric Bauhaus Composition -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+
+                  <!-- Primary Optical Drop Plate (Col 1-7) -->
+                  <button id="btnLaunchImport" class="md:col-span-7 atelier-primary-plate p-6 text-left flex flex-col justify-between min-h-[244px] overflow-hidden group">
+                    <!-- Optical Registration Brackets -->
+                    <span class="pointer-events-none absolute top-3 left-3 w-3 h-3 border-t-2 border-l-2 border-[var(--gold)] opacity-70"></span>
+                    <span class="pointer-events-none absolute top-3 right-3 w-3 h-3 border-t-2 border-r-2 border-[var(--gold)] opacity-70"></span>
+                    <span class="pointer-events-none absolute bottom-3 left-3 w-3 h-3 border-b-2 border-l-2 border-[var(--gold)] opacity-70"></span>
+                    <span class="pointer-events-none absolute bottom-3 right-3 w-3 h-3 border-b-2 border-r-2 border-[var(--gold)] opacity-70"></span>
+
+                    <!-- Fine-Line Swati-Cartesian Compass & Isihlangu Geometric Watermark -->
+                    <svg class="absolute -right-8 -bottom-8 w-52 h-52 opacity-[0.075] group-hover:opacity-[0.12] transition-opacity pointer-events-none" viewBox="0 0 200 200" fill="none">
+                      <polygon points="100,12 188,100 100,188 12,100" stroke="currentColor" stroke-width="1.5"/>
+                      <polygon points="100,38 162,100 100,162 38,100" stroke="currentColor" stroke-width="1.2"/>
+                      <circle cx="100" cy="100" r="64" stroke="currentColor" stroke-width="1.4"/>
+                      <circle cx="100" cy="100" r="32" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+                      <line x1="6" y1="100" x2="194" y2="100" stroke="currentColor" stroke-width="1.1"/>
+                      <line x1="100" y1="6" x2="100" y2="194" stroke="currentColor" stroke-width="1.1"/>
+                      <path d="M40 132 Q 100 44 160 132" stroke="currentColor" stroke-width="1.4" fill="none"/>
+                    </svg>
+
+                    <div class="flex items-center justify-between w-full relative z-10">
+                      <span class="font-mono text-[10px] font-bold tracking-[0.14em] px-2.5 py-1 bg-[var(--gold-soft)] text-[var(--gold)] border border-[var(--gold)]/35">01 · IMPORT WORKSHEET</span>
+                      <span class="w-9 h-9 rounded-full bg-[var(--panel-alt)] border border-[var(--border)] flex items-center justify-center text-[var(--gold)] group-hover:bg-[var(--gold)] group-hover:text-[#131716] transition-colors">
+                        <i data-lucide="file-up" class="w-4 h-4"></i>
+                      </span>
+                    </div>
+
+                    <div class="mt-8 relative z-10">
+                      <h2 class="font-display font-extrabold text-xl md:text-2xl leading-tight">Open PDF or Image</h2>
+                      <p class="text-xs opacity-70 mt-2 leading-relaxed max-w-sm">
+                        Drop your problem set, handwritten scan, or saved project onto the desk to annotate with publication-grade mathematics.
+                      </p>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-4 font-mono text-[9.5px] font-bold opacity-65">
+                        <span class="px-2 py-0.5 bg-[var(--panel-alt)] border border-[var(--border)]">PDF</span>
+                        <span class="px-2 py-0.5 bg-[var(--panel-alt)] border border-[var(--border)]">PNG / JPG</span>
+                        <span class="px-2 py-0.5 bg-[var(--panel-alt)] border border-[var(--border)]">WEBP / SVG</span>
+                        <span class="px-2 py-0.5 bg-[var(--panel-alt)] border border-[var(--border)]">.MATHSNAP.JSON</span>
+                      </div>
+                    </div>
+                  </button>
+
+                  <!-- Right Column Clean Drafting Sheet Plates (Col 8-12) -->
+                  <div class="md:col-span-5 flex flex-col gap-3 min-w-0">
+                    <!-- Coordinate Grid -->
+                    <button id="btnLaunchGrid" class="atelier-action-plate accent-indigo p-4 text-left flex-1 flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <span class="font-mono text-[9.5px] font-bold tracking-[0.12em] text-[var(--prussian)] block">02 · CARTESIAN SHEET</span>
+                        <div class="font-display font-bold text-sm mt-0.5">Coordinate Grid Paper</div>
+                        <div class="font-mono text-[10px] opacity-60 mt-0.5">1200 × 1550 px · 30px Datum</div>
+                      </div>
+                      <i data-lucide="grid-3x3" class="w-4 h-4 opacity-55 shrink-0"></i>
+                    </button>
+
+                    <!-- Lined Worksheet -->
+                    <button id="btnLaunchLined" class="atelier-action-plate accent-malachite p-4 text-left flex-1 flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <span class="font-mono text-[9.5px] font-bold tracking-[0.12em] text-[var(--malachite)] block">03 · RULED SHEET</span>
+                        <div class="font-display font-bold text-sm mt-0.5">Lined Proof Paper</div>
+                        <div class="font-mono text-[10px] opacity-60 mt-0.5">Margin Rule · 38px Line Pitch</div>
+                      </div>
+                      <i data-lucide="align-left" class="w-4 h-4 opacity-55 shrink-0"></i>
+                    </button>
+
+                    <!-- Blank Archival Sheet -->
+                    <button id="btnLaunchBlank" class="atelier-action-plate accent-gold p-4 text-left flex-1 flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <span class="font-mono text-[9.5px] font-bold tracking-[0.12em] text-[var(--gold)] block">04 · ARCHIVAL SHEET</span>
+                        <div class="font-display font-bold text-sm mt-0.5">Blank Drafting Paper</div>
+                        <div class="font-mono text-[10px] opacity-60 mt-0.5">Unruled Pure White Canvas</div>
+                      </div>
+                      <i data-lucide="file" class="w-4 h-4 opacity-55 shrink-0"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transformed Crisp White Paper Stage -->
+            <div id="paperStage" class="hidden absolute top-0 left-0 origin-top-left">
+              <canvas id="baseCanvas" class="block w-full h-full pointer-events-none"></canvas>
+              <canvas id="inkCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+              <div id="overlayLayer" class="absolute inset-0 w-full h-full"></div>
+              <div id="snapGuideV" class="hidden absolute top-0 bottom-0 w-[1.5px] bg-[#AD342B] pointer-events-none z-40"></div>
+              <div id="snapGuideH" class="hidden absolute left-0 right-0 h-[1.5px] bg-[#AD342B] pointer-events-none z-40"></div>
+            </div>
+
+            <!-- Floating Precision Telemetry & Tool Guidance Bar (Sharp Bauhaus Rectangle) -->
+            <div id="telemetryConsole" class="hidden absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 flex items-center gap-3 font-mono text-[10.5px] max-w-[95%]">
+              <!-- Active Tool Badge + Micro Hint -->
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-[#DFA72A] text-[9px]">◆</span>
+                <span id="teleToolBadge" class="font-bold tracking-wider text-[#ECC04C] shrink-0">SELECT</span>
+                <span id="teleToolHint" class="hidden lg:inline text-[10px] text-[#F4F0E6]/65 truncate max-w-[260px]">Drag to move · Double-click sheet for equation</span>
+              </div>
+
+              <div class="h-3.5 w-[1px] bg-white/15 shrink-0"></div>
+
+              <!-- Live Coordinates -->
+              <div class="text-[#F4F0E6]/90 font-bold tabular-nums min-w-[104px] text-center shrink-0" id="teleCoords">X    0 · Y    0</div>
+
+              <div class="h-3.5 w-[1px] bg-white/15 shrink-0"></div>
+
+              <!-- Zoom Controls: Pure Circles (- / +) + Sharp Rectangles (100% / FIT) -->
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btnZoomOut" title="Zoom Out" class="bauhaus-circle-btn w-[22px] h-[22px] border border-white/20 hover:bg-white/15 font-bold">−</button>
+                <button id="btnZoomReset" title="Reset to 100%" class="px-1.5 py-0.5 font-bold tabular-nums min-w-[44px] text-center hover:text-[#ECC04C]">100%</button>
+                <button id="btnZoomIn" title="Zoom In" class="bauhaus-circle-btn w-[22px] h-[22px] border border-white/20 hover:bg-white/15 font-bold">+</button>
+                <button id="btnFitPage" title="Fit Sheet to Viewport" class="ml-1 px-2.5 py-0.5 bg-[#DFA72A] text-[#131716] font-bold text-[9.5px] tracking-wider hover:bg-[#ECC04C]">FIT</button>
+              </div>
+
+              <div class="h-3.5 w-[1px] bg-white/15 shrink-0"></div>
+
+              <!-- Page Stepper -->
+              <div class="flex items-center gap-1 shrink-0">
+                <span id="telePage" class="font-bold tabular-nums min-w-[34px] text-center">1 / 1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ===================================================================== -->
+      <!-- RIGHT 340px ARCHITECTURAL OBJECT STUDIO (AUTO-HIDES WHEN IDLE)        -->
+      <!-- ===================================================================== -->
+      <aside id="objectStudio" style="background-color: var(--panel-bg); border-left: 1px solid var(--border-strong);" class="hidden w-[340px] flex flex-col shrink-0 z-30 overflow-hidden">
+
+        <!-- Studio Header -->
+        <div style="border-bottom: 1px solid var(--border); background-color: var(--panel-alt);" class="h-11 px-3.5 flex items-center justify-between shrink-0 select-none">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="studioMarker" class="font-mono text-xs font-bold text-[var(--gold)]">●</span>
+            <span id="studioTitle" class="font-display font-bold text-xs uppercase tracking-[0.1em] truncate">OBJECT STUDIO</span>
+          </div>
+          <button id="btnCloseStudio" title="Close Inspector (Esc)" class="mech-btn px-2 py-0.5 font-mono text-[10px] font-bold">ESC ×</button>
+        </div>
+
+        <!-- Scrollable Studio Body -->
+        <div class="flex-1 overflow-y-auto p-3.5 space-y-5">
+
+          <!-- A. EQUATION STUDIO -->
+          <div id="studioMath" class="hidden space-y-4">
+            <section class="space-y-2.5">
+              <div class="studio-sec-head">
+                <span>◆ 01  INPUT</span>
+                <span class="text-[var(--prussian)]">WYSIWYG · LATEX</span>
+              </div>
+              <math-field id="mathField" smart-fence="true" smart-superscript="true"></math-field>
+
+              <div class="flex items-center justify-between gap-1.5 select-none">
+                <div class="flex items-center gap-1">
+                  <button type="button" data-nav="moveToPreviousChar" onmousedown="event.preventDefault()" class="bauhaus-circle-btn mech-btn w-[22px] h-[22px] text-[11px] font-mono font-bold">←</button>
+                  <button type="button" data-nav="moveToNextChar" onmousedown="event.preventDefault()" class="bauhaus-circle-btn mech-btn w-[22px] h-[22px] text-[11px] font-mono font-bold">→</button>
+                  <button type="button" data-nav="moveUp" onmousedown="event.preventDefault()" class="bauhaus-circle-btn mech-btn w-[22px] h-[22px] text-[11px] font-mono font-bold">↑</button>
+                  <button type="button" data-nav="moveDown" onmousedown="event.preventDefault()" class="bauhaus-circle-btn mech-btn w-[22px] h-[22px] text-[11px] font-mono font-bold">↓</button>
+                </div>
+                <button id="btnInsertSpace" type="button" onmousedown="event.preventDefault()" class="mech-btn px-2 py-1 text-[10px] font-mono font-bold">SPACE</button>
+                <button id="btnInsertText" type="button" onmousedown="event.preventDefault()" class="mech-btn px-2 py-1 text-[10px] font-mono font-bold">TEXT</button>
+                <button id="btnNewEqLine" type="button" onmousedown="event.preventDefault()" title="New Line (Ctrl+Enter)" class="mech-btn mech-gold px-2.5 py-1 text-[10px] font-mono font-bold">+ LINE</button>
+              </div>
+
+              <input id="rawLatexInput" type="text" spellcheck="false" placeholder="Raw LaTeX: e.g. \int \sin^2(x)\,dx"
+                class="mech-input w-full font-mono text-xs px-2.5 py-1.5 select-text" />
+            </section>
+
+            <section class="space-y-2.5 select-none">
+              <div class="studio-sec-head">
+                <span>◆ 02  PALETTE</span>
+                <span class="opacity-55">SYMBOLS</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="relative sym-menu-root">
+                  <button type="button" data-sympop="popBasicCalc" onmousedown="event.preventDefault()" class="sym-trigger mech-btn w-full px-2.5 py-1.5 text-left text-[10.5px] font-mono font-bold flex items-center justify-between">
+                    <span>BASIC &amp; CALC</span><span class="opacity-50">▾</span>
+                  </button>
+                  <div id="popBasicCalc" class="sym-popover hidden mech-panel absolute left-0 mt-1.5 w-64 p-2.5 z-50"></div>
+                </div>
+
+                <div class="relative sym-menu-root">
+                  <button type="button" data-sympop="popTrigLogs" onmousedown="event.preventDefault()" class="sym-trigger mech-btn w-full px-2.5 py-1.5 text-left text-[10.5px] font-mono font-bold flex items-center justify-between">
+                    <span>TRIG &amp; LOGS</span><span class="opacity-50">▾</span>
+                  </button>
+                  <div id="popTrigLogs" class="sym-popover hidden mech-panel absolute right-0 mt-1.5 w-64 p-2.5 z-50"></div>
+                </div>
+
+                <div class="relative sym-menu-root">
+                  <button type="button" data-sympop="popLinAlg" onmousedown="event.preventDefault()" class="sym-trigger mech-btn w-full px-2.5 py-1.5 text-left text-[10.5px] font-mono font-bold flex items-center justify-between">
+                    <span>MATRIX &amp; VEC</span><span class="opacity-50">▾</span>
+                  </button>
+                  <div id="popLinAlg" class="sym-popover hidden mech-panel absolute left-0 mt-1.5 w-64 p-2.5 z-50 space-y-2.5">
+                    <div id="popLinAlgSyms"></div>
+                    <div class="pt-2 border-t border-[var(--border)] space-y-2">
+                      <div class="flex items-center justify-between text-[10px] font-mono font-bold uppercase">
+                        <span>MATRIX BUILDER</span>
+                        <select id="matBracket" class="mech-input px-1.5 py-0.5 text-[10px]">
+                          <option value="bmatrix">[ A ]</option>
+                          <option value="pmatrix">( A )</option>
+                          <option value="vmatrix">| A |</option>
+                        </select>
+                      </div>
+                      <div class="flex items-center justify-between text-[11px]">
+                        <div class="flex items-center gap-1">
+                          <button id="btnMatRowMinus" type="button" onmousedown="event.preventDefault()" class="bauhaus-circle-btn mech-btn w-5 h-5 font-mono font-bold">-</button>
+                          <span id="matDimBadge" class="font-mono font-bold px-1 tabular-nums">2×2</span>
+                          <button id="btnMatRowPlus" type="button" onmousedown="event.preventDefault()" class="bauhaus-circle-btn mech-btn w-5 h-5 font-mono font-bold">+</button>
+                          <span class="opacity-50">×</span>
+                          <button id="btnMatColMinus" type="button" onmousedown="event.preventDefault()" class="bauhaus-circle-btn mech-btn w-5 h-5 font-mono font-bold">-</button>
+                          <button id="btnMatColPlus" type="button" onmousedown="event.preventDefault()" class="bauhaus-circle-btn mech-btn w-5 h-5 font-mono font-bold">+</button>
+                        </div>
+                        <button id="btnInsertMatrix" type="button" onmousedown="event.preventDefault()" class="mech-btn mech-gold px-2.5 py-0.5 text-[10px] font-mono font-bold">INSERT</button>
+                      </div>
+                      <div id="matrixCellGrid" class="grid gap-1"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="relative sym-menu-root">
+                  <button type="button" data-sympop="popGreekLogic" onmousedown="event.preventDefault()" class="sym-trigger mech-btn w-full px-2.5 py-1.5 text-left text-[10.5px] font-mono font-bold flex items-center justify-between">
+                    <span>GREEK &amp; LOGIC</span><span class="opacity-50">▾</span>
+                  </button>
+                  <div id="popGreekLogic" class="sym-popover hidden mech-panel absolute right-0 mt-1.5 w-64 p-2.5 z-50"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- B. GRAPH STUDIO -->
+          <div id="studioGraph" class="hidden space-y-4">
+            <section class="space-y-2.5">
+              <div class="studio-sec-head">
+                <span>◆ 01  STAGE</span>
+                <div class="seg-group">
+                  <button type="button" data-gdim="2d" class="gdim-btn seg-btn px-2 py-0.5 text-[9.5px] font-mono font-bold">2D PLANE</button>
+                  <button type="button" data-gdim="3d" class="gdim-btn seg-btn px-2 py-0.5 text-[9.5px] font-mono font-bold">3D ℝ³</button>
+                </div>
+              </div>
+
+              <div class="w-[296px] h-[204px] mx-auto relative border border-[var(--border-strong)] bg-white overflow-hidden select-none" style="box-shadow: var(--shadow-md);">
+                <canvas id="graphPreviewCanvas" width="592" height="408" class="w-[296px] h-[204px] block cursor-grab"></canvas>
+                <div id="graphStageHint" class="absolute bottom-1.5 left-1.5 right-1.5 font-mono text-[9px] font-bold text-[#F4F0E6] bg-[#141817]/82 backdrop-blur-sm px-2 py-0.5 pointer-events-none truncate">
+                  DRAG VECTOR TIPS / PAN · SCROLL ZOOM
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 select-none">
+                <div class="relative sym-menu-root flex-1">
+                  <button type="button" data-sympop="popGraphCalc" class="sym-trigger mech-btn w-full px-2.5 py-1 text-[10px] font-mono font-bold flex items-center justify-between">
+                    <span>CALC</span><span class="opacity-50">▾</span>
+                  </button>
+                  <div id="popGraphCalc" class="sym-popover hidden mech-panel absolute left-0 mt-1.5 w-60 p-3 z-50 text-xs space-y-1.5">
+                    <div class="font-display font-bold uppercase text-[11px] flex justify-between items-center">
+                      <span>Calculus Overlays</span><span class="px-1.5 py-0.5 bg-[var(--gold-soft)] text-[var(--gold)] font-mono text-[9px]">READY</span>
+                    </div>
+                    <p class="text-[11px] opacity-75 leading-snug">Intersections, derivatives, tangent lines, extrema &amp; definite integrals bind to <code class="font-mono text-[10px]">graph.calcOverlays</code>.</p>
+                  </div>
+                </div>
+
+                <div class="relative sym-menu-root flex-1">
+                  <button type="button" data-sympop="popGraphVecCalc" class="sym-trigger mech-btn w-full px-2.5 py-1 text-[10px] font-mono font-bold flex items-center justify-between">
+                    <span>VEC CALC</span><span class="opacity-50">▾</span>
+                  </button>
+                  <div id="popGraphVecCalc" class="sym-popover hidden mech-panel absolute right-0 mt-1.5 w-60 p-3 z-50 text-xs space-y-1.5">
+                    <div class="font-display font-bold uppercase text-[11px] flex justify-between items-center">
+                      <span>Vector Calculus</span><span class="px-1.5 py-0.5 bg-[var(--prussian)] text-white font-mono text-[9px]">READY</span>
+                    </div>
+                    <p class="text-[11px] opacity-75 leading-snug">2D/3D vector fields, divergence/curl, gradients &amp; tangent planes bind to <code class="font-mono text-[10px]">graph.vectorFields</code>.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="space-y-2.5">
+              <div class="studio-sec-head">
+                <span>◆ 02  PLOTS</span>
+                <div class="flex items-center gap-1">
+                  <button id="btnVecSum" type="button" title="Add Resultant u + v" class="mech-btn px-1.5 py-0.5 text-[9.5px] font-mono font-bold">+u+v</button>
+                  <button id="btnVecCross" type="button" title="Add 3D Cross Product u × v" class="hidden mech-btn px-1.5 py-0.5 text-[9.5px] font-mono font-bold">+u×v</button>
+                </div>
+              </div>
+
+              <div class="relative sym-menu-root select-none">
+                <button type="button" data-sympop="popAddPlot" class="sym-trigger mech-btn mech-prussian w-full px-3 py-2 text-[11px] font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-1.5">
+                  <span>+ Add Plot Element</span><span class="opacity-70">▾</span>
+                </button>
+                <div id="popAddPlot" class="sym-popover hidden mech-panel absolute left-0 mt-1.5 w-full p-1.5 z-50 text-xs">
+                  <div id="addMenu2D">
+                    <button type="button" data-gadd="curve" class="menu-item font-medium">Function / Inequality / Implicit</button>
+                    <button type="button" data-gadd="vector2d" class="menu-item font-medium">2D Vector ⟨dx, dy⟩</button>
+                    <button type="button" data-gadd="parametric2d" class="menu-item font-medium">Parametric (x(t), y(t))</button>
+                    <button type="button" data-gadd="point2d" class="menu-item font-medium">Point (x, y)</button>
+                  </div>
+                  <div id="addMenu3D" class="hidden">
+                    <button type="button" data-gadd="vector3d" class="menu-item font-medium">3D Vector ⟨vx, vy, vz⟩</button>
+                    <button type="button" data-gadd="surface3d" class="menu-item font-medium">Surface z = f(x, y)</button>
+                    <button type="button" data-gadd="plane3d" class="menu-item font-medium">Plane ax + by + cz = d</button>
+                    <button type="button" data-gadd="curve3d" class="menu-item font-medium">Space Curve r(t)</button>
+                    <button type="button" data-gadd="point3d" class="menu-item font-medium">3D Point (x, y, z)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="vec3Readout" class="hidden mech-card px-2.5 py-1.5 font-mono text-[10px] font-bold tabular-nums flex items-center justify-between"></div>
+              <div id="graphItemsList" class="space-y-2"></div>
+            </section>
+
+            <section class="space-y-2.5 select-none">
+              <div class="studio-sec-head">
+                <span>◆ 03  BOUNDS &amp; BACKING</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] font-bold">
+                <div class="flex items-center gap-2.5">
+                  <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="gChkGrid" class="accent-[#1B4B6E]" /> GRID</label>
+                  <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="gChkAxes" class="accent-[#1B4B6E]" /> AXES</label>
+                  <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="gChkAxisLabels" class="accent-[#1B4B6E]" /> LABELS</label>
+                </div>
+                <div class="seg-group">
+                  <button type="button" data-gbg="white" class="gbg-pill seg-btn px-1.5 py-0.5 text-[9.5px]">WHITE</button>
+                  <button type="button" data-gbg="frosted" class="gbg-pill seg-btn px-1.5 py-0.5 text-[9.5px]">FROST</button>
+                  <button type="button" data-gbg="transparent" class="gbg-pill seg-btn px-1.5 py-0.5 text-[9.5px]">CLEAR</button>
+                </div>
+              </div>
+
+              <div id="axisLabelsRow" class="grid grid-cols-2 gap-1.5 font-mono text-[9.5px] transition-opacity">
+                <label class="space-y-0.5"><span class="opacity-65">X LABEL</span><input type="text" id="gXLabel" maxlength="24" placeholder="x" class="mech-input w-full px-1.5 py-1 text-xs select-text" /></label>
+                <label class="space-y-0.5"><span class="opacity-65">Y LABEL</span><input type="text" id="gYLabel" maxlength="24" placeholder="y" class="mech-input w-full px-1.5 py-1 text-xs select-text" /></label>
+                <label id="gZLabelWrap" class="hidden space-y-0.5"><span class="opacity-65">Z LABEL</span><input type="text" id="gZLabel" maxlength="24" placeholder="z" class="mech-input w-full px-1.5 py-1 text-xs select-text" /></label>
+              </div>
+
+              <div id="optsBounds2D" class="grid grid-cols-4 gap-1.5 font-mono text-[9.5px]">
+                <label class="space-y-0.5"><span class="opacity-65">XMIN</span><input type="number" id="gXMin" step="1" class="mech-input w-full px-1.5 py-1 text-xs tabular-nums select-text" /></label>
+                <label class="space-y-0.5"><span class="opacity-65">XMAX</span><input type="number" id="gXMax" step="1" class="mech-input w-full px-1.5 py-1 text-xs tabular-nums select-text" /></label>
+                <label class="space-y-0.5"><span class="opacity-65">YMIN</span><input type="number" id="gYMin" step="1" class="mech-input w-full px-1.5 py-1 text-xs tabular-nums select-text" /></label>
+                <label class="space-y-0.5"><span class="opacity-65">YMAX</span><input type="number" id="gYMax" step="1" class="mech-input w-full px-1.5 py-1 text-xs tabular-nums select-text" /></label>
+              </div>
+              <div id="optsBounds3D" class="hidden space-y-2 font-mono text-[10px]">
+                <label class="block space-y-1"><span class="opacity-65">RANGE (±X, ±Y, ±Z)</span><input type="number" id="g3Range" min="1" max="50" step="1" class="mech-input w-full px-2 py-1 text-xs tabular-nums select-text" /></label>
+                <div class="grid grid-cols-4 gap-1.5">
+                  <button type="button" data-cam="iso" class="mech-btn py-1 text-[10px] font-bold">ISO</button>
+                  <button type="button" data-cam="xy" class="mech-btn py-1 text-[10px] font-bold">XY</button>
+                  <button type="button" data-cam="xz" class="mech-btn py-1 text-[10px] font-bold">XZ</button>
+                  <button type="button" data-cam="yz" class="mech-btn py-1 text-[10px] font-bold">YZ</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- C. TEXT STUDIO -->
+          <div id="studioText" class="hidden space-y-3">
+            <div class="studio-sec-head">
+              <span>◆ 01  CONTENT</span>
+              <span class="text-[var(--prussian)]">INLINE $LaTeX$</span>
+            </div>
+            <textarea id="textNoteInput" rows="5" placeholder="Write proof steps with LaTeX: e.g. Since $f'(x)=2x$, we get $$\int 2x\,dx = x^2 + C$$"
+              class="mech-input w-full text-xs font-mono p-2.5 leading-relaxed select-text"></textarea>
+            <div class="flex flex-wrap items-center gap-1.5 select-none">
+              <button type="button" data-tlatex="inline" title="Inline Math ($...$)" class="mech-btn mech-gold px-2 py-0.5 text-[10px] font-mono font-bold">$…$</button>
+              <button type="button" data-tlatex="display" title="Display Equation ($$...$$)" class="mech-btn px-2 py-0.5 text-[10px] font-mono font-bold">$$…$$</button>
+              <button type="button" data-tlatex="frac" title="Fraction" class="mech-btn px-2 py-0.5 text-[10px] font-mono font-bold">a/b</button>
+              <button type="button" data-tlatex="sqrt" title="Square Root" class="mech-btn px-2 py-0.5 text-[10px] font-mono font-bold">√x</button>
+              <button type="button" data-tlatex="pow" title="Superscript / Power" class="mech-btn px-2 py-0.5 text-[10px] font-mono font-bold">xⁿ</button>
+              <button type="button" data-tlatex="int" title="Indefinite Integral (∫ f dx)" class="mech-btn px-2 py-0.5 text-[10px] font-mono font-bold">∫</button>
+              <button type="button" data-tlatex="dint" title="Definite Integral (∫ₐᵇ)" class="mech-btn px-2 py-0.5 text-[10px] font-mono font-bold">∫ₐᵇ</button>
+            </div>
+            <div class="flex items-center gap-1.5 select-none">
+              <select id="textFontPicker" class="mech-input flex-1 text-xs px-2.5 py-1.5 font-semibold">
+                <option value="Space Grotesk, sans-serif">Space Grotesk</option>
+                <option value="Georgia, serif">Academic Serif</option>
+                <option value="Space Mono, monospace">Space Mono</option>
+              </select>
+              <button id="btnTextBold" type="button" title="Bold" class="mech-btn px-2.5 py-1.5 text-xs font-bold">B</button>
+              <button id="btnTextItalic" type="button" title="Italic" class="mech-btn px-2.5 py-1.5 text-xs italic font-serif">I</button>
+            </div>
+          </div>
+
+
+          <!-- C2. IMAGE STUDIO -->
+          <div id="studioImage" class="hidden space-y-3.5 select-none">
+            <div class="studio-sec-head">
+              <span>◆ 01  DIMENSIONS &amp; SCALE</span>
+              <span id="imgNameBadge" class="opacity-65 truncate max-w-[110px]">IMAGE</span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between font-mono text-[9.5px] font-bold">
+                <span class="opacity-70">SMOOTH SCALE</span>
+                <span id="imgScaleValBadge" class="tabular-nums">180px</span>
+              </div>
+              <input id="imgScaleSlider" type="range" min="16" max="1000" value="180" class="atelier-range w-full cursor-pointer" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="space-y-1">
+                <span class="font-mono text-[9.5px] font-bold opacity-70 block">WIDTH (PX)</span>
+                <input id="imgWidthInput" type="number" min="16" max="4000" value="180" class="mech-input w-full px-2 py-1 text-xs font-mono font-bold select-text" />
+              </label>
+              <label class="space-y-1">
+                <span class="font-mono text-[9.5px] font-bold opacity-70 block">HEIGHT (PX)</span>
+                <input id="imgHeightInput" type="number" min="16" max="4000" value="120" class="mech-input w-full px-2 py-1 text-xs font-mono font-bold select-text" />
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="space-y-1">
+                <span class="font-mono text-[9.5px] font-bold opacity-70 block">POS X (PX)</span>
+                <input id="imgPosXInput" type="number" min="0" max="8000" value="0" class="mech-input w-full px-2 py-1 text-xs font-mono font-bold select-text" />
+              </label>
+              <label class="space-y-1">
+                <span class="font-mono text-[9.5px] font-bold opacity-70 block">POS Y (PX)</span>
+                <input id="imgPosYInput" type="number" min="0" max="8000" value="0" class="mech-input w-full px-2 py-1 text-xs font-mono font-bold select-text" />
+              </label>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[10px] font-bold opacity-75">ASPECT RATIO</span>
+              <button id="btnImgLockAspect" type="button" class="mech-btn mech-gold px-2.5 py-1 text-[10px] font-mono font-bold">LOCKED</button>
+            </div>
+            <div class="space-y-1.5">
+              <div class="font-mono text-[9.5px] font-bold opacity-70">MATCH TEXT SCALE</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-imgpreset="line" class="mech-btn px-2 py-1 text-[10px] font-mono font-bold">1× LINE HEIGHT</button>
+                <button type="button" data-imgpreset="text" class="mech-btn mech-gold px-2 py-1 text-[10px] font-mono font-bold">3× TEXT SCALE</button>
+                <button type="button" data-imgpreset="medium" class="mech-btn px-2 py-1 text-[10px] font-mono font-bold">MEDIUM (260PX)</button>
+                <button type="button" data-imgpreset="half" class="mech-btn px-2 py-1 text-[10px] font-mono font-bold">HALF SHEET (50%)</button>
+                <button type="button" data-imgpreset="reset" class="col-span-2 mech-btn px-2 py-1 text-[10px] font-mono font-bold">RESET 1:1 NATURAL ASPECT</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="font-mono text-[10px] font-bold opacity-75">BORDER FRAME</span>
+              <div class="seg-group text-[9.5px] font-mono font-bold">
+                <button type="button" data-imgborder="none" class="img-border-btn seg-btn px-2.5 py-0.5 active">CLEAR</button>
+                <button type="button" data-imgborder="frame" class="img-border-btn seg-btn px-2.5 py-0.5">BOX</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SHARED FORMAT MODULE (Equations & Text) -->
+          <section id="studioFormat" class="hidden space-y-3 select-none">
+            <div class="studio-sec-head">
+              <span>◆ 03  APPEARANCE</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 py-0.5">
+              <button data-scolor="#11110F" title="Obsidian Ink" class="swatch-btn bg-[#11110F]"></button>
+              <button data-scolor="#0F4C81" title="Royal Indigo" class="swatch-btn bg-[#0F4C81]"></button>
+              <button data-scolor="#D9381E" title="Vermilion" class="swatch-btn bg-[#D9381E]"></button>
+              <button data-scolor="#0D7A5F" title="Malachite" class="swatch-btn bg-[#0D7A5F]"></button>
+              <button data-scolor="#C45B1A" title="Burnt Ochre" class="swatch-btn bg-[#C45B1A]"></button>
+              <button data-scolor="#D99B00" title="Savanna Gold" class="swatch-btn bg-[#D99B00]"></button>
+              <button data-scolor="#1E7F9C" title="Teal" class="swatch-btn bg-[#1E7F9C]"></button>
+              <button data-scolor="#7A3E1D" title="Umber" class="swatch-btn bg-[#7A3E1D]"></button>
+            </div>
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2 flex-1">
+                <span class="font-mono text-[10px] font-bold opacity-70">SIZE</span>
+                <input type="range" id="fontSizeSlider" min="14" max="72" value="30" class="atelier-range flex-1 cursor-pointer" />
+                <span id="sizeValBadge" class="font-mono text-[10.5px] font-bold tabular-nums w-6 text-right">30</span>
+              </div>
+              <div class="seg-group text-[9.5px] font-mono font-bold">
+                <button data-sbg="clear" class="sbg-btn seg-btn px-2 py-0.5">CLEAR</button>
+                <button data-sbg="white" class="sbg-btn seg-btn px-2 py-0.5">BOX</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- D. PEN STUDIO -->
+          <div id="studioPen" class="hidden space-y-3.5 select-none">
+            <div class="studio-sec-head">
+              <span>◆ 01  INK &amp; CALIBRATION</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 py-0.5">
+              <button data-pcolor="#11110F" title="Obsidian" class="swatch-btn bg-[#11110F]"></button>
+              <button data-pcolor="#0F4C81" title="Royal Indigo" class="swatch-btn bg-[#0F4C81]"></button>
+              <button data-pcolor="#D9381E" title="Vermilion" class="swatch-btn bg-[#D9381E]"></button>
+              <button data-pcolor="#0D7A5F" title="Malachite" class="swatch-btn bg-[#0D7A5F]"></button>
+              <button data-pcolor="#C45B1A" title="Burnt Ochre" class="swatch-btn bg-[#C45B1A]"></button>
+              <button data-pcolor="#D99B00" title="Savanna Gold" class="swatch-btn bg-[#D99B00]"></button>
+              <button data-pcolor="#1E7F9C" title="Teal" class="swatch-btn bg-[#1E7F9C]"></button>
+              <button data-pcolor="#7A3E1D" title="Umber" class="swatch-btn bg-[#7A3E1D]"></button>
+            </div>
+            <div>
+              <div class="flex items-center justify-between font-mono text-[10px] font-bold mb-1.5">
+                <span class="opacity-70">STROKE WIDTH</span><span id="penSizeLbl" class="tabular-nums">3px</span>
+              </div>
+              <input type="range" id="penSizeSlider" min="1" max="24" value="3" class="atelier-range w-full cursor-pointer" />
+            </div>
+            <label class="flex items-center gap-2.5 font-mono text-[10.5px] font-bold cursor-pointer p-2 border border-[var(--border)] bg-[var(--card-bg)]">
+              <input type="checkbox" id="chkHighlighter" class="accent-[#C9931E]" />
+              <span>HIGHLIGHTER MODE (TRANSLUCENT)</span>
+            </label>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+  </div>
+
+
+  <!-- BAUHAUS SAVE & EXPORT FORMAT CHOOSER MODAL -->
+  <div id="exportModal" class="export-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="export-modal-card">
+      <div class="export-modal-head">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-[var(--gold)]"></span>
+          <span id="exportModalTitle" class="font-mono text-[11px] font-bold uppercase tracking-widest">SAVE &amp; EXPORT DOCUMENT</span>
+        </div>
+        <button id="btnCloseExportModal" type="button" title="Close (Esc)" class="bauhaus-circle-btn w-6 h-6 border border-white/25 text-white hover:bg-[var(--vermilion)] hover:border-transparent text-xs font-mono font-bold">×</button>
+      </div>
+
+      <div class="p-4 space-y-4 text-xs">
+        <!-- 01. Output Format -->
+        <div class="space-y-2">
+          <div class="studio-sec-head">
+            <span>◆ 01  OUTPUT FORMAT</span>
+            <span class="opacity-65">CHOOSE FILE TYPE</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button type="button" data-exp-fmt="pdf" class="exp-fmt-btn is-selected">
+              <span class="font-mono text-[11px] font-bold">PDF</span>
+              <span class="text-[10px] opacity-70">Multi-page document</span>
+            </button>
+            <button type="button" data-exp-fmt="png" class="exp-fmt-btn">
+              <span class="font-mono text-[11px] font-bold">PNG</span>
+              <span class="text-[10px] opacity-70">Lossless crisp image</span>
+            </button>
+            <button type="button" data-exp-fmt="jpeg" class="exp-fmt-btn">
+              <span class="font-mono text-[11px] font-bold">JPG</span>
+              <span class="text-[10px] opacity-70">Compact photo file</span>
+            </button>
+            <button type="button" data-exp-fmt="webp" class="exp-fmt-btn">
+              <span class="font-mono text-[11px] font-bold">WEBP</span>
+              <span class="text-[10px] opacity-70">Modern web raster</span>
+            </button>
+            <button type="button" data-exp-fmt="json" class="exp-fmt-btn col-span-2">
+              <span class="font-mono text-[11px] font-bold">.MATHSNAP.JSON</span>
+              <span class="text-[10px] opacity-70">Editable project archive (all sheets &amp; LaTeX)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 02. Scope, Scale & 1920s Monochrome Print -->
+        <div id="expRasterOptions" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <div class="font-mono text-[10px] font-bold uppercase tracking-wider opacity-70">SHEET SCOPE</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-exp-scope="all" class="exp-choice-btn is-selected">ALL SHEETS</button>
+                <button type="button" data-exp-scope="active" class="exp-choice-btn">ACTIVE ONLY</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="font-mono text-[10px] font-bold uppercase tracking-wider opacity-70">RESOLUTION SCALE</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-exp-scale="1" class="exp-choice-btn is-selected">1×</button>
+                <button type="button" data-exp-scale="2" class="exp-choice-btn">2×</button>
+                <button type="button" data-exp-scale="3" class="exp-choice-btn">3×</button>
+              </div>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 font-mono text-[10.5px] font-bold cursor-pointer p-2 border border-[var(--border)] bg-[var(--card-bg)]">
+            <input type="checkbox" id="expBw1920s" />
+            <span>1920s BLACK &amp; WHITE MONOCHROME PRINT</span>
+          </label>
+        </div>
+
+        <!-- 03. Filename -->
+        <div class="space-y-1.5">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider opacity-70">OUTPUT FILENAME</div>
+          <div class="flex items-stretch">
+            <input id="expFilename" type="text" value="MathSnap_Combined" class="mech-input flex-1 px-2.5 py-1.5 text-xs font-mono font-semibold select-text" />
+            <span id="expExtBadge" class="px-2.5 py-1.5 font-mono text-[11px] font-bold bg-[var(--panel-alt)] border border-l-0 border-[var(--border-strong)] flex items-center">.pdf</span>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="border-top: 1px solid var(--border);" class="pt-3 flex items-center justify-between gap-3">
+          <span id="expSummaryLine" class="font-mono text-[10px] font-bold opacity-70">ALL 1 SHEET(S) COMBINED · 1× SCALE</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnCancelExport" type="button" class="mech-btn px-3 py-1.5 text-[10.5px] font-mono font-bold uppercase">CANCEL</button>
+            <button id="btnConfirmExport" type="button" class="mech-btn mech-gold px-4 py-1.5 text-[10.5px] font-mono font-bold uppercase">SAVE &amp; DOWNLOAD</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="floatingMenuLayer"></div>
+
+  <!-- Application Entry Point (ES Modules) -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

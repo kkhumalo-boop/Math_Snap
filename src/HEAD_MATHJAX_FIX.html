@@ -1,0 +1,17 @@
+<!-- Fixed MathJax v3 config + extracted stylesheet links for src/index.html -->
+<link rel="stylesheet" href="./styles/tokens.css" />
+<link rel="stylesheet" href="./styles/components.css" />
+
+<script>
+  window.MathJax = {
+    loader: { load: ['[tex]/ams', '[tex]/boldsymbol', '[tex]/color', '[tex]/cancel', '[tex]/mathtools'] },
+    tex: {
+      packages: { '[+]': ['ams', 'boldsymbol', 'color', 'cancel', 'mathtools'] },
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    svg: { fontCache: 'none' },
+    startup: { typeset: false }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
